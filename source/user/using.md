@@ -218,6 +218,11 @@ Be careful when you see functions or methods ending with an underscore!
 
 :::
 
+:::{seealso}
+For setting the number of OpenMP/BLAS threads for PySCF, see
+[Threading and BLAS settings](threading.md).
+:::
+
 ## Global configurations
 
 Default behaviors in PySCF can be controlled by using global configurations.

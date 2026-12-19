@@ -11,6 +11,7 @@ methods and demonstrates their main functionalities.
 
 install
 using
+threading
 ```
 
 ```{toctree}

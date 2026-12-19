@@ -29,7 +29,9 @@ Windows availability depends on the extension package.
 :::
 
 To achieve better performance, additional source-build options are described in
-[Advanced build options](#advanced-build-options).
+[Advanced build options](#advanced-build-options). For controlling the number
+of CPU threads used by PySCF, NumPy, and SciPy, see [Threading and BLAS
+settings](threading.md).
 
 ## Build from source with pip
 
@@ -133,6 +135,13 @@ available from the pyscf channel
 ```bash
 conda install -c pyscf pyscf
 ```
+
+The conda-forge solver normally selects the pthreads build of OpenBLAS, for
+which `lib.num_threads` does not control the BLAS thread count. Installed this
+way, the OpenBLAS threads should be configured through environment variables;
+see [Threading and BLAS settings](threading.md) for details,
+including how to select the OpenMP variant of OpenBLAS, which is recommended
+for use with PySCF.
 
 <!-- 
 Extension modules are not available on the Conda cloud. They should be
@@ -343,7 +352,9 @@ You can also link to other BLAS libraries by setting `BLA_VENDOR`,
 e.g., `BLA_VENDOR=ATLAS`, `BLA_VENDOR=IBMESSL`,
 `BLA_VENDOR=OpenBLAS`. Please refer to the
 [CMake manual](https://cmake.org/cmake/help/latest/module/FindBLAS.html)
-for more details on the use of the `FindBLAS` macro.
+for more details on the use of the `FindBLAS` macro. See
+[Threading and BLAS settings](threading.md) for thread settings
+appropriate for each BLAS library.
 
 If setting the CMake `BLA_VENDOR` variable does not result in the
 right BLAS library being chosen, you can specify the BLAS libraries to

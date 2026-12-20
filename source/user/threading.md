@@ -64,7 +64,20 @@ extensions, so BLAS calls inside PySCF's OpenMP loops stay serial. NumPy and
 SciPy wheels bundle their own multi-threaded OpenBLAS libraries, which are
 separate from PySCF's copy.
 
-Recommended launch environment:
+The thread count of the NumPy/SciPy BLAS pools must be given through
+`OPENBLAS_NUM_THREADS`. For PySCF's own OpenMP threads, either `lib.num_threads`
+in the script or `OMP_NUM_THREADS` in the environment works; `lib.num_threads`
+is recommended because it can also be changed at runtime:
+
+```python
+import os
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '8')  # must be set before importing numpy/scipy
+
+from pyscf import gto, scf, lib
+lib.num_threads(8)
+```
+
+or, in the shell:
 
 ```bash
 export OMP_NUM_THREADS=8
@@ -73,8 +86,10 @@ python scf.py
 ```
 
 With these settings PySCF's C loops use 8 OpenMP threads and NumPy/SciPy use 8
-BLAS threads. `lib.num_threads(8)` does not affect the NumPy/SciPy BLAS pools;
-use the environment variables instead.
+BLAS threads. Note that `lib.num_threads(8)` does not affect the NumPy/SciPy
+BLAS pools; `OPENBLAS_NUM_THREADS` is still required for them. Also,
+`OPENBLAS_NUM_THREADS` must be set before the OpenBLAS library is loaded, so
+setting it via `os.environ` after importing NumPy/SciPy has no effect.
 
 OpenBLAS built with pthreads keeps its workers spinning briefly after each BLAS
 call before they go to sleep (`OPENBLAS_THREAD_TIMEOUT`, default 28, about 90 ms).
@@ -142,7 +157,7 @@ The behavior depends on the BLAS library PySCF is linked against (see
 
 | Installation | BLAS pool(s) | Recommended environment | `lib.num_threads` controls |
 |---|---|---|---|
-| pip wheel | PySCF single-thread; NumPy/SciPy separate pthread OpenBLAS | `OMP_NUM_THREADS=N OPENBLAS_NUM_THREADS=N`, optionally `OPENBLAS_THREAD_TIMEOUT=22` | PySCF OpenMP only |
+| pip wheel | PySCF single-thread; NumPy/SciPy separate pthread OpenBLAS | `lib.num_threads(N)` (or `OMP_NUM_THREADS=N`) and `OPENBLAS_NUM_THREADS=N`, optionally `OPENBLAS_THREAD_TIMEOUT=22` | PySCF OpenMP only |
 | conda-forge, openblas openmp | one shared OpenMP OpenBLAS | `OMP_NUM_THREADS=N` | PySCF and OpenBLAS |
 | conda-forge, openblas pthreads (default) | one shared pthread OpenBLAS | `OMP_NUM_THREADS=N OPENBLAS_NUM_THREADS=N` (or `OPENBLAS_NUM_THREADS=1`) | PySCF OpenMP only |
 | conda `-c pyscf` | MKL | `OMP_NUM_THREADS=N MKL_NUM_THREADS=N` | PySCF OpenMP and MKL |

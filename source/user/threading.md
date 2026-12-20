@@ -125,11 +125,11 @@ SciPy. Two OpenBLAS variants are available:
   as PySCF, follows `lib.num_threads`, and automatically runs BLAS serially
   inside OpenMP parallel regions. Install it with
   ```bash
-  conda install -c conda-forge "openblas=*=openmp*" "libopenblas=*=openmp*"
+  conda install -c conda-forge "libopenblas=*=openmp*"
   ```
   or create the environment with these constraints from the start:
   ```bash
-  conda create -n pyscf-env -c conda-forge python=3.12 pyscf "openblas=*=openmp*" "libopenblas=*=openmp*"
+  conda create -n pyscf-env -c conda-forge python=3.12 pyscf "libopenblas=*=openmp*"
   ```
   With the OpenMP variant, `OMP_NUM_THREADS` and `lib.num_threads(n)` control
   both PySCF and BLAS threads.

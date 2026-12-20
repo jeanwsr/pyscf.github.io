@@ -143,15 +143,16 @@ The behavior depends on the BLAS library PySCF is linked against (see
 [Using optimized BLAS](install.md)):
 
 - **Intel MKL** (`-DBLA_VENDOR=Intel10_64lp_seq` or the sequential MKL
-  libraries), sequential BLAS, or **OpenMP OpenBLAS**: works well with
-  `OMP_NUM_THREADS` and `lib.num_threads`.
-- **pthreads OpenBLAS** (the default `OpenBLAS` found by CMake on many
-  systems): set `OPENBLAS_NUM_THREADS=1` in the shell before launching Python
-  when using a multi-threaded `OMP_NUM_THREADS`, or set both to the same value
-  for a computation dominated by NumPy/SciPy BLAS. Note that PySCF warns and
-  sets `OPENBLAS_NUM_THREADS=1` at import time when its C extensions link a
-  pthread OpenBLAS, but this is too late to change a library that has already
-  been loaded; setting it in the shell is reliable.
+  libraries), sequential BLAS, or **OpenMP OpenBLAS** (recommended when
+  linking OpenBLAS): works well with `OMP_NUM_THREADS` and `lib.num_threads`.
+- **pthreads OpenBLAS** (often the `OpenBLAS` found by CMake on many systems)
+  is not recommended for PySCF: its threads are not controlled by
+  `lib.num_threads` and calls from inside OpenMP loops can oversubscribe the
+  CPU. Prefer an OpenMP build of OpenBLAS or MKL. If pthread OpenBLAS must be
+  used, set `OPENBLAS_NUM_THREADS=1` (or the same value as `OMP_NUM_THREADS`)
+  in the shell before launching Python; PySCF only emits a warning at import
+  time because changing the environment after the library is loaded has no
+  effect.
 
 ## Quick reference
 
@@ -161,7 +162,8 @@ The behavior depends on the BLAS library PySCF is linked against (see
 | conda-forge, openblas openmp | one shared OpenMP OpenBLAS | `OMP_NUM_THREADS=N` | PySCF and OpenBLAS |
 | conda-forge, openblas pthreads (default) | one shared pthread OpenBLAS | `OMP_NUM_THREADS=N OPENBLAS_NUM_THREADS=N` (or `OPENBLAS_NUM_THREADS=1`) | PySCF OpenMP only |
 | conda `-c pyscf` | MKL | `OMP_NUM_THREADS=N MKL_NUM_THREADS=N` | PySCF OpenMP and MKL |
-| source + MKL / sequential / OpenMP OpenBLAS | depends on the linked library | `OMP_NUM_THREADS=N` (plus `OPENBLAS_NUM_THREADS=1` for pthread OpenBLAS) | PySCF and BLAS if shared OpenMP |
+| source + MKL / sequential / OpenMP OpenBLAS (recommended) | depends on the linked library | `OMP_NUM_THREADS=N` | PySCF and BLAS if shared OpenMP |
+| source + pthread OpenBLAS (not recommended) | pthread OpenBLAS | `OMP_NUM_THREADS=N OPENBLAS_NUM_THREADS=1` (or `=N`) | PySCF OpenMP only |
 
 ## Diagnosing oversubscription
 

@@ -331,6 +331,18 @@ cmake -DBLA_VENDOR=Intel10_64lp_seq ..
 make
 ```
 
+`Intel10_64lp_seq` links the sequential MKL layer, which is the
+recommended choice because PySCF already parallelizes its C code with
+OpenMP. If a threaded MKL layer (`mkl_intel_thread`, `mkl_gnu_thread`,
+or `mkl_tbb_thread`) is used instead, link it against the same OpenMP
+runtime as PySCF (for example `mkl_gnu_thread` when PySCF is compiled
+with GCC and uses `libgomp`, or an `Intel` compiler and `libiomp5`
+throughout). MKL can then detect that a call originates from an OpenMP
+parallel region and run nested calls single-threaded; with different
+OpenMP runtimes it may create its own threads inside every PySCF
+OpenMP thread and oversubscribe the CPU. See
+[Threading and BLAS settings](threading.md) for details.
+
 When linking the program to MKL, CMake may have problems finding the
 correct MKL libraries for some versions of MKL.  Setting
 ``LD_LIBRARY_PATH`` to include the MKL dynamic libraries can sometimes

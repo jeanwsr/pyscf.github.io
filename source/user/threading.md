@@ -142,9 +142,15 @@ proper thread control and nested-call behavior.
 The behavior depends on the BLAS library PySCF is linked against (see
 [Using optimized BLAS](install.md)):
 
-- **Intel MKL** (`-DBLA_VENDOR=Intel10_64lp_seq` or the sequential MKL
-  libraries), sequential BLAS, or **OpenMP OpenBLAS** (recommended when
+- **Intel MKL**, sequential BLAS, or **OpenMP OpenBLAS** (recommended when
   linking OpenBLAS): works well with `OMP_NUM_THREADS` and `lib.num_threads`.
+  Prefer the sequential MKL layer (`-DBLA_VENDOR=Intel10_64lp_seq` or
+  `libmkl_sequential`). If a threaded MKL layer is used (`mkl_intel_thread`,
+  `mkl_gnu_thread`, `mkl_tbb_thread`), it must share the same OpenMP runtime
+  as PySCF (e.g. `mkl_gnu_thread` with `libgomp`, or `libiomp5` throughout),
+  otherwise MKL cannot see that the call is inside an OpenMP parallel region
+  and may spawn its own threads inside each PySCF OpenMP thread, causing
+  oversubscription.
 - **pthreads OpenBLAS** (often the `OpenBLAS` found by CMake on many systems)
   is not recommended for PySCF: its threads are not controlled by
   `lib.num_threads` and calls from inside OpenMP loops can oversubscribe the

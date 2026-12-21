@@ -12,48 +12,18 @@ number of threads and what to expect from the different installation methods.
   BLAS threads and the OpenMP threads compete for the same CPU cores
   (oversubscription).
 - `lib.num_threads(n)` controls only the OpenMP runtime linked into PySCF's C
-  extensions (normally `libgomp`). It does not change the thread pool of
+  extensions (normally `libgomp`); `lib.with_omp_threads(n)` temporarily
+  changes the same OpenMP thread count. It does not change the thread pool of
   OpenBLAS/MKL used by NumPy, SciPy, or by PySCF C code linked to a shared BLAS
   library.
 - Most BLAS libraries read their thread environment variables once, when the
-  shared library is loaded. Set them in the shell before starting Python, not
-  with `os.environ[...]` after importing NumPy.
+  shared library is loaded. Set `OMP_NUM_THREADS` (for OpenMP) and the BLAS
+  variable (`OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`, `BLIS_NUM_THREADS`,
+  `VECLIB_MAXIMUM_THREADS`, ...) in the shell before starting Python, not with
+  `os.environ[...]` after importing NumPy.
 - The best thread count is usually the number of **physical** CPU cores. Using
   all logical (SMT/hyper-threading) CPUs often gives little or negative speedup
   for numerical kernels, and leaving some cores free may be faster.
-
-## Setting the thread count
-
-Before launching Python, set `OMP_NUM_THREADS` and the variable for the BLAS
-library in use:
-
-```bash
-# OpenBLAS (pthreads or OpenMP builds)
-export OMP_NUM_THREADS=8
-export OPENBLAS_NUM_THREADS=8
-
-# Intel MKL
-export MKL_NUM_THREADS=8
-
-# BLIS
-export BLIS_NUM_THREADS=8
-
-# macOS Accelerate
-export VECLIB_MAXIMUM_THREADS=8
-```
-
-Inside a script, use
-
-```python
-from pyscf import lib
-lib.num_threads(8)            # set PySCF's OpenMP threads for the rest of the process
-with lib.with_omp_threads(2): # temporarily limit OpenMP threads
-    ...
-```
-
-Note that `lib.num_threads` also updates the OpenMP runtime used by an
-OpenMP-built OpenBLAS, so in that case it changes the BLAS thread count too.
-It has no effect on an OpenBLAS built with pthreads.
 
 ## Behavior by installation method
 

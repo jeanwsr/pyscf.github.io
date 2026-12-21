@@ -102,10 +102,13 @@ Set
 export OPENBLAS_THREAD_TIMEOUT=22
 ```
 
-(or a smaller value, down to 4) to reduce the spin time. Newer PySCF releases
-set this variable to 22 before loading NumPy if it is not already defined; the
-setting only takes effect when PySCF is imported before NumPy/SciPy. To be sure
-it applies, export it in the shell before starting Python.
+(or a smaller value, down to 4) to reduce the spin time. This variable must be
+exported in the shell before starting Python (it is read when the OpenBLAS
+library is loaded). When running many processes on shared resources (e.g., a
+pytest-xdist session or several jobs on one node), combining it with
+`OMP_WAIT_POLICY=passive` also avoids OpenMP workers spinning; this can reduce
+CPU usage at the cost of some wake-up latency, so it is not needed for a
+single dedicated run.
 
 ### conda-forge
 
